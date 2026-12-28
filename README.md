@@ -1,35 +1,31 @@
-# Salvage Vehicle Damage Classification (CNN)
+# Vehicle damage classification from photos
 
-A deep learning computer vision pipeline designed to automatically classify the location and severity of vehicle damage from raw images. 
+This model looks at a photo of a damaged car and sorts it into one of 8 damage classes. It uses transfer learning, because the dataset is small.
 
-By implementing **Transfer Learning** via a pre-trained EfficientNetB0 architecture and engineering a robust dynamic data augmentation pipeline, this model effectively bypasses severe class imbalances and real-world noise to achieve an **89% validation accuracy** on unseen salvage data.
+**Result:** 88.7% accuracy on 318 validation photos.
 
-## The Business Problem
-When assessing salvage vehicles, real-world photos are exceptionally noisy. They are captured at unpredictable angles, in poor lighting, and feature severe class imbalances (e.g., front-end collisions are statistically far more common than roof damage). 
+| Metric, best epoch (17 of 20) | Value |
+|---|---|
+| Validation accuracy | 88.7% |
+| Validation loss | 0.379 |
+| Training accuracy | 90.1% |
 
-Standard Convolutional Neural Networks (CNNs) trained from scratch on this data suffer from **overfitting**. The models lazily memorize the background or orientation of the training photos and fail to learn how the actual geometric features of the damage influence the classification.
+The training and validation scores are close, so there is little sign of overfitting.
 
-## Transfer Learning & Augmentation Strategy
-To force the model to learn the specific visual traits of vehicular damage, the architecture was redesigned to leverage a pre-trained **EfficientNetB0** base:
+## How it works
 
-By freezing the core layers pre-trained on the ImageNet database, the model dedicated 100% of its computational power to fine-tuning the top layers for the 8 specific damage classes. Furthermore, dynamic data augmentation (15-degree rotations, spatial shifting, zooming, and horizontal flipping) was applied to the training set, ensuring the model learned the true geometry of dents and scratches regardless of the camera angle.
+- **Data:** [Car Damage Assessment](https://www.kaggle.com/datasets/hamzamanssor/car-damage-assessment) from Kaggle, with 1,276 training photos and 318 validation photos.
+- **Model:** EfficientNetB0 trained on ImageNet, with its layers frozen. Only a new final layer for the 8 classes is trained.
+- **Augmentation:** small rotations, shifts, zooms and horizontal flips on the training photos only.
+- **Training:** up to 20 epochs. The notebook keeps the weights with the best validation accuracy.
 
-## Model Performance
-Trained on a structured vehicle damage assessment dataset, the model was evaluated on its ability to correctly classify unseen validation images across 8 distinct categories. Early Stopping and Model Checkpointing were utilized to capture the peak performing weights.
+## Limits
 
-| Metric | Value | Status |
-| :--- | :--- | :--- |
-| **Training Accuracy** | 91.54% | Baseline |
-| **Validation Accuracy** | **88.68%** | **Peak Generalization** |
-| **Validation Loss** | 0.3781 | Optimized |
+- The same 318 photos were used to choose the best epoch and to report the score. A separate test set would probably give a slightly lower number.
+- With 318 photos, the 95% interval on the accuracy is about 85% to 92%.
+- Accuracy hides differences between classes. Scores for each class are the next step.
+- The horizontal flip can confuse classes if they name the left or right side of the car.
 
----
+## Run it
 
-## Tech Stack & Architecture
-* Data Ingestion & Manipulation: `kagglehub`, `pandas`
-* Computer Vision: `TensorFlow`, `Keras` (EfficientNetB0)
-* Visualization & Metrics: `Plotly`, `scikit-learn`
-* Compute Environment: Google Colab (T4 GPU)
-
----
-Developed by Jose Thomas
+Open `Salvage_Vehicle_Damage_Classification(CNN).ipynb` in Google Colab with a GPU. The notebook downloads the photos. To test your own photo, save it as `test_crash.jpg`.
